@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Care Menu - เมนูอาหารเพื่อสุขภาพและผู้ป่วย</title>
+    <!-- นำเข้า Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- นำเข้าฟอนต์ Prompt จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- ตั้งค่า Tailwind Theme สีชมพูพาสเทล -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#FFF5F7',
+                            soft: '#FFE4E9',
+                            border: '#F8BBD0',
+                            primary: '#F48FB1',
+                            accent: '#EC407A',
+                            dark: '#AD1457',
+                            text: '#4A3038'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 25px -5px rgba(244, 143, 177, 0.25), 0 8px 10px -6px rgba(244, 143, 177, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* สไตล์เพิ่มเติมเพื่อความนุ่มนวลและแอนิเมชัน */
+        body {
+            background-color: #FFF5F7;
+            color: #4A3038;
+        }
+        
+        /* ซ่อน scrollbar สำหรับแถบหมวดหมู่บนมือถือแต่ยังเลื่อนได้ */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* แอนิเมชันสำหรับ Modal */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* แอนิเมชันการ์ดเวลาสลับหมวดหมู่ */
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-animate {
+            animation: cardAppear 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-pastel-border selection:text-pastel-dark">
+
+    <!-- แถบแจ้งเตือนทางการแพทย์ด้านบนสุด (Disclaimer) -->
+    <div class="bg-pastel-soft border-b border-pastel-border/60 text-pastel-dark text-xs sm:text-sm py-2 px-4 text-center">
+        <div class="max-w-6xl mx-auto flex items-center justify-center gap-2">
+            <span>🩺</span>
+            <p class="font-medium">ข้อมูลนี้จัดทำขึ้นเพื่อเป็นแนวทางเบื้องต้นเท่านั้น ผู้ป่วยควรปรึกษาแพทย์หรือนักกำหนดอาหารเพื่อปรับเมนูให้เหมาะกับระยะของโรคและผลเลือดของแต่ละบุคคล</p>
+        </div>
+    </div>
+
+    <!-- ส่วนหัวเว็บไซต์ (Header & Hero Section) -->
+    <header class="bg-gradient-to-b from-pastel-soft/70 to-pastel-bg pt-8 pb-6 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-white shadow-soft mb-4 border border-pastel-border/50 text-3xl">
+                🌸
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-pastel-dark tracking-tight mb-2">
+                Pink Care Menu
+            </h1>
+            <p class="text-sm sm:text-base text-pastel-text/80 max-w-xl mx-auto mb-6">
+                รวมเมนูอาหารไทยเพื่อสุขภาพและอาหารสำหรับผู้ป่วยเบาหวาน โรคไต และมะเร็ง คัดสรรอย่างอ่อนโยน เปิดดูได้ทันทีไม่ต้องสมัครสมาชิก
+            </p>
+
+            <!-- ช่องค้นหา (Search Bar) -->
+            <div class="max-w-lg mx-auto relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-pastel-accent text-lg">
+                    🔍
+                </div>
+                <input 
+                    type="text" 
+                    id="searchInput"
+                    placeholder="ค้นหาชื่อเมนู หรือวัตถุดิบ เช่น ปลากะพง, เต้าหู้, ฟักทอง..." 
+                    class="w-full pl-11 pr-10 py-3.5 rounded-full bg-white border-2 border-pastel-border/60 focus:border-pastel-accent focus:outline-none focus:ring-4 focus:ring-pastel-primary/20 shadow-sm text-sm sm:text-base placeholder:text-pastel-text/40 transition-all"
+                >
+                <button 
+                    id="clearSearchBtn" 
+                    class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-pastel-text/50 hover:text-pastel-accent transition-colors"
+                    title="ล้างคำค้นหา"
+                >
+                    ✕
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลัก (Main Content) -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        
+        <!-- ปุ่มสลับหมวดหมู่ (Category Tabs/Filter) -->
+        <nav class="sticky top-0 z-20 bg-pastel-bg/95 backdrop-blur-sm py-4 mb-4 border-b border-pastel-border/30">
+            <div id="categoryTabs" class="flex items-center sm:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-1 px-1">
+                <!-- ปุ่มจะถูกสร้างผ่าน JavaScript เพื่อให้จัดการ Active State ได้ง่าย -->
+            </div>
+        </nav>
+
+        <!-- แสดงจำนวนเมนูที่พบ -->
+        <div class="flex items-center justify-between mb-5 px-1">
+            <h2 id="currentCategoryTitle" class="text-lg sm:text-xl font-semibold text-pastel-dark flex items-center gap-2">
+                <span>เมนูทั้งหมด</span>
+            </h2>
+            <span id="menuCount" class="text-xs sm:text-sm font-medium bg-white px-3 py-1 rounded-full border border-pastel-border/60 text-pastel-accent shadow-sm">
+                กำลังโหลด...
+            </span>
+        </div>
+
+        <!-- ตารางแสดงการ์ดเมนูอาหาร (Menu Grid) -->
+        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <!-- การ์ดเมนูจะถูกสร้างที่นี่ด้วย JavaScript -->
+        </div>
+
+        <!-- ข้อความกรณีค้นหาไม่พบ -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-pastel-border mt-4">
+            <div class="text-5xl mb-3">🥣</div>
+            <h3 class="text-lg font-semibold text-pastel-dark mb-1">ไม่พบเมนูที่ค้นหา</h3>
+            <p class="text-sm text-pastel-text/70 mb-4">ลองเปลี่ยนคำค้นหา หรือเลือกหมวดหมู่อื่นดูนะคะ</p>
+            <button 
+                id="resetFilterBtn"
+                class="px-5 py-2.5 rounded-full bg-pastel-primary hover:bg-pastel-accent text-white text-sm font-medium transition-colors shadow-sm"
+            >
+                ดูเมนูทั้งหมด
+            </button>
+        </div>
+
+    </main>
+
+    <!-- ส่วนท้ายเว็บไซต์ (Footer) -->
+    <footer class="bg-white border-t border-pastel-border/50 py-6 px-4 text-center mt-auto">
+        <div class="max-w-4xl mx-auto space-y-2">
+            <p class="text-xs sm:text-sm text-pastel-text/80">
+                💗 <strong>คำชี้แจงทางการแพทย์:</strong> ข้อมูลนี้จัดทำขึ้นเพื่อเป็นแนวทางเบื้องต้นเท่านั้น ผู้ป่วยควรปรึกษาแพทย์หรือนักกำหนดอาหารเพื่อปรับเมนูให้เหมาะกับระยะของโรคและผลเลือดของแต่ละบุคคล
+            </p>
+            <p class="text-xs text-pastel-text/50">
+                Pink Care Menu &copy; 2026 • ออกแบบด้วยใจ เพื่อสุขภาพที่ดีของทุกคน
+            </p>
+        </div>
+    </footer>
+
+    <!-- หน้าต่างรายละเอียดเมนู (Modal Popup) -->
+    <div id="menuModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- พื้นหลังสีทึบโปร่งแสง -->
+        <div id="modalBackdrop" class="fixed inset-0 bg-pastel-dark/30 backdrop-blur-sm transition-opacity"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+            <div class="modal-animate relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-pastel-border overflow-hidden">
+                
+                <!-- ส่วนหัว Modal -->
+                <div class="bg-gradient-to-r from-pastel-soft to-pastel-bg p-5 sm:p-6 border-b border-pastel-border/50 flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="modalEmoji" class="w-16 h-16 shrink-0 bg-white rounded-2xl shadow-sm border border-pastel-border/60 flex items-center justify-center text-4xl">
+                            🍲
+                        </div>
+                        <div>
+                            <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+                            <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold text-pastel-dark leading-tight">
+                                ชื่อเมนู
+                            </h3>
+                            <p id="modalCalories" class="text-xs sm:text-sm text-pastel-accent font-medium mt-1">
+                                🔥 พลังงานประมาณ 0 kcal
+                            </p>
+                        </div>
+                    </div>
+                    <button 
+                        id="closeModalBtn" 
+                        class="w-9 h-9 shrink-0 rounded-full bg-white hover:bg-pastel-accent hover:text-white text-pastel-text/70 flex items-center justify-center border border-pastel-border/60 transition-colors text-lg"
+                        aria-label="ปิดหน้าต่าง"
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <!-- เนื้อหา Modal -->
+                <div class="p-5 sm:p-6 max-h-[65vh] overflow-y-auto space-y-5">
+                    
+                    <!-- คำอธิบายและประโยชน์ -->
+                    <p id="modalDesc" class="text-sm sm:text-base text-pastel-text/90 leading-relaxed bg-pastel-bg/60 p-3.5 rounded-2xl border border-pastel-border/40"></p>
+
+                    <!-- คำแนะนำ/ข้อควรระวังเฉพาะโรค (กล่องไฮไลต์สำคัญ) -->
+                    <div class="bg-rose-50 border-l-4 border-pastel-accent rounded-r-2xl p-4 shadow-sm">
+                        <h4 class="text-sm font-bold text-pastel-dark flex items-center gap-2 mb-1">
+                            <span>💡</span> คำแนะนำและข้อควรระวังเฉพาะโรค
+                        </h4>
+                        <p id="modalCaution" class="text-xs sm:text-sm text-pastel-text leading-relaxed"></p>
+                    </div>
+
+                    <!-- วัตถุดิบหลัก -->
+                    <div>
+                        <h4 class="text-base font-bold text-pastel-dark flex items-center gap-2 mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-pastel-soft flex items-center justify-center text-sm">🥬</span>
+                            วัตถุดิบหลัก
+                        </h4>
+                        <ul id="modalIngredients" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-pastel-text/90">
+                            <!-- รายการวัตถุดิบ -->
+                        </ul>
+                    </div>
+
+                    <!-- วิธีทำ -->
+                    <div>
+                        <h4 class="text-base font-bold text-pastel-dark flex items-center gap-2 mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-pastel-soft flex items-center justify-center text-sm">👩‍🍳</span>
+                            วิธีทำแบบเข้าใจง่าย
+                        </h4>
+                        <ol id="modalSteps" class="space-y-2.5 text-sm text-pastel-text/90">
+                            <!-- ขั้นตอนวิธีทำ -->
+                        </ol>
+                    </div>
+
+                </div>
+
+                <!-- ส่วนท้าย Modal -->
+                <div class="bg-pastel-bg/50 px-5 sm:px-6 py-3.5 border-t border-pastel-border/40 flex justify-end">
+                    <button 
+                        id="modalOkBtn"
+                        class="px-6 py-2.5 rounded-full bg-pastel-accent hover:bg-pastel-dark text-white text-sm font-medium transition-colors shadow-sm"
+                    >
+                        ปิดหน้าต่าง
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- สคริปต์จัดการข้อมูลและอินเตอร์แอคชัน -->
+    <script>
+        // 1. กำหนดหมวดหมู่ทั้ง 5 หมวด
+        const categories = [
+            { id: 'all', name: 'ทั้งหมด', emoji: '✨', activeClass: 'bg-pastel-accent text-white border-pastel-accent shadow-sm' },
+            { id: 'healthy', name: 'รักสุขภาพทั่วไป', emoji: '🥗', activeClass: 'bg-emerald-500 text-white border-emerald-500 shadow-sm' },
+            { id: 'diabetes', name: 'ผู้ป่วยเบาหวาน', emoji: '🩸', activeClass: 'bg-sky-500 text-white border-sky-500 shadow-sm' },
+            { id: 'kidney', name: 'ผู้ป่วยโรคไต', emoji: '🫘', activeClass: 'bg-amber-500 text-white border-amber-500 shadow-sm' },
+            { id: 'cancer', name: 'ผู้ป่วยมะเร็ง', emoji: '🎗️', activeClass: 'bg-purple-500 text-white border-purple-500 shadow-sm' }
+        ];
+
+        // กำหนดสไตล์ของป้ายกำกับ (Badge) ตามหมวดหมู่
+        const badgeStyles = {
+            healthy: { label: 'รักสุขภาพทั่วไป', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
+            diabetes: { label: 'ผู้ป่วยเบาหวาน', bg: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-200' },
+            kidney: { label: 'ผู้ป่วยโรคไต', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
+            cancer: { label: 'ผู้ป่วยมะเร็ง', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' }
+        };
+
+        // 2. ข้อมูลเมนูอาหารทั้งหมด 16 เมนู (กลุ่มละ 4 เมนู)
+        const menus = [
+            // --- กลุ่มรักสุขภาพทั่วไป (Healthy) ---
+            {
+                id: 1,
+                title: 'ข้าวกล้องอกไก่ผัดพริกไทยดำ',
+                emoji: '🍛',
+                category: 'healthy',
+                calories: '380 kcal',
+                shortDesc: 'โปรตีนสูง ไขมันต่ำ อิ่มท้องนานด้วยคาร์โบไฮเดรตเชิงซ้อนจากข้าวกล้อง',
+                ingredients: ['อกไก่ลอกหนังหั่นเต๋า 150 กรัม', 'ข้าวกล้องหุงสุก 1 ทัพพีครึ่ง', 'พริกหวาน 3 สี หั่นเต๋า', 'หอมใหญ่หั่นเสี้ยว', 'พริกไทยดำบดหยาบ 1 ช้อนชา', 'ซีอิ๊วขาวโซเดียมต่ำ 1 ช้อนโต๊ะ', 'น้ำมันรำข้าว 1 ช้อนชา'],
+                steps: [
+                    'ตั้งกระทะใส่น้ำมันรำข้าวเล็กน้อย ผัดหอมใหญ่จนเริ่มใส',
+                    'ใส่อกไก่ลงไปผัดจนเกือบสุก ปรุงรสด้วยซีอิ๊วขาวโซเดียมต่ำ',
+                    'ใส่พริกหวาน 3 สี และพริกไทยดำ ผัดเร็วๆ ให้ผักยังกรอบน่ากิน',
+                    'ตักราดบนข้าวกล้องร้อนๆ พร้อมเสิร์ฟ'
+                ],
+                caution: 'สามารถเพิ่มผักใบเขียวอย่างบรอกโคลีหรือคะน้าเพื่อเพิ่มใยอาหาร และควรใช้ไฟแรงผัดเร็วๆ เพื่อคงคุณค่าวิตามินในพริกหวาน'
+            },
+            {
+                id: 2,
+                title: 'ยำแซลมอนอโวคาโดน้ำยำมะนาว',
+                emoji: '🥗',
+                category: 'healthy',
+                calories: '340 kcal',
+                shortDesc: 'อุดมด้วยไขมันดีโอเมก้า-3 บำรุงสมอง หัวใจ และผิวพรรณให้สดใส',
+                ingredients: ['เนื้อปลาแซลมอนสด/ลวกสุก 120 กรัม', 'อโวคาโดหั่นเต๋า 1/2 ผล', 'ผักสลัดรวมและมะเขือเทศราชินี', 'หอมแดงซอยและขึ้นฉ่าย', 'น้ำมะนาวสด 2 ช้อนโต๊ะ', 'น้ำปลาโซเดียมต่ำ 1 ช้อนชา', 'พริกขี้หนูซอยตามชอบ'],
+                steps: [
+                    'ผสมน้ำมะนาว น้ำปลาโซเดียมต่ำ และพริกขี้หนูเข้าด้วยกัน',
+                    'หั่นแซลมอนและอโวคาโดเป็นชิ้นพอดีคำ (แนะนำลวกแซลมอนให้สุกหากไม่ทานดิบ)',
+                    'คลุกเคล้าส่วนผสมทั้งหมดกับน้ำยำอย่างเบามือเพื่อไม่ให้อโวคาโดเละ',
+                    'จัดเสิร์ฟบนจานผักสลัดสดๆ'
+                ],
+                caution: 'อโวคาโดมีไขมันดีแต่พลังงานค่อนข้างสูง ควรทานในปริมาณที่พอเหมาะ (ประมาณครึ่งลูกต่อมื้อ) และควรเลือกร้านปลาแซลมอนที่สะอาดปลอดภัย'
+            },
+            {
+                id: 3,
+                title: 'แกงจืดเต้าหู้หมูสับสาหร่าย',
+                emoji: '🍲',
+                category: 'healthy',
+                calories: '210 kcal',
+                shortDesc: 'เมนูซดร้อนๆ คล่องคอ แคลอรี่เบาๆ ได้โปรตีนจากทั้งเนื้อสัตว์และเต้าหู้ไข่',
+                ingredients: ['เต้าหู้ไข่หั่นแว่น 1 หลอด', 'หมูสับไม่ติดมัน 100 กรัม', 'สาหร่ายทะเลแห้งแช่น้ำ 1 กำมือ', 'ผักกาดขาวหั่นท่อน', 'รากผักชี กระเทียม พริกไทย', 'ซีอิ๊วขาวสูตรลดโซเดียม 1 ช้อนโต๊ะ'],
+                steps: [
+                    'ต้มน้ำซุปใส่รากผักชีและกระเทียมบุบพอหอม',
+                    'ปั้นหมูสับเป็นก้อนพอดีคำใส่ลงไป ตักฟองออกเพื่อให้น้ำซุปใส',
+                    'ใส่ผักกาดขาวและเต้าหู้ไข่ลงไป ต้มจนผักนุ่ม',
+                    'ปรุงรสด้วยซีอิ๊วขาว ใส่สาหร่ายเป็นขั้นตอนสุดท้าย ปิดไฟแล้วโรยผักชี'
+                ],
+                caution: 'เหมาะสำหรับมื้อเย็นที่ต้องการอาหารย่อยง่ายและแคลอรี่ต่ำ ระวังอย่าปรุงรสเค็มเกินไปเพื่อให้ได้รสหวานธรรมชาติจากผักกาดขาว'
+            },
+            {
+                id: 4,
+                title: 'โจ๊กข้าวโอ๊ตใส่ไข่ลวกและขิงซอย',
+                emoji: '🥣',
+                category: 'healthy',
+                calories: '245 kcal',
+                shortDesc: 'อาหารเช้าเพื่อสุขภาพ ใยอาหารสูง ช่วยลดคอเลสเตอรอลและระบบขับถ่ายดี',
+                ingredients: ['ข้าวโอ๊ตชนิดหยาบ 4 ช้อนโต๊ะ', 'น้ำเปล่าหรือน้ำซุปผัก 1.5 ถ้วยตวง', 'ไข่ไก่สด 1 ฟอง', 'เนื้อไก่ฉีกต้มสุก 50 กรัม', 'ขิงซอย ต้นหอมซอย พริกไทย'],
+                steps: [
+                    'ต้มน้ำเปล่าให้เดือด ใส่ข้าวโอ๊ตลงไปคนเบาๆ ด้วยไฟอ่อนประมาณ 5 นาทีจนข้นเนียน',
+                    'ใส่เนื้อไก่ฉีกลงไปต้มต่ออีก 1 นาที',
+                    'ตักใส่ชาม ตอกไข่ลวกวางด้านบน',
+                    'โรยขิงซอย ต้นหอมซอย และพริกไทยป่นเล็กน้อย'
+                ],
+                caution: 'ข้าวโอ๊ตช่วยให้รู้สึกอิ่มนาน ลดความอยากขนมจุกจิกระหว่างวัน สามารถเปลี่ยนจากไก่ฉีกเป็นเห็ดหอมเพื่อทำเป็นมื้อเจหรือมังสวิรัติได้'
+            },
+
+            // --- กลุ่มผู้ป่วยเบาหวาน (Diabetes) ---
+            {
+                id: 5,
+                title: 'ต้มยำปลากะพงน้ำใสเห็ดฟาง',
+                emoji: '🐟',
+                category: 'diabetes',
+                calories: '220 kcal',
+                shortDesc: 'รสแซ่บจากสมุนไพรไทย ช่วยกระตุ้นการเผาผลาญ ไม่มีน้ำตาลและไขมันต่ำ',
+                ingredients: ['เนื้อปลากะพงหั่นชิ้น 150 กรัม', 'เห็ดฟางผ่าครึ่ง 100 กรัม', 'ข่า ตะไคร้ ใบมะกรูด', 'มะเขือเทศและหอมแดงบุบ', 'น้ำมะนาวสด 2 ช้อนโต๊ะ', 'น้ำปลาโซเดียมต่ำ 1 ช้อนโต๊ะ'],
+                steps: [
+                    'ต้มน้ำให้เดือด ใส่ข่า ตะไคร้ ใบมะกรูด และหอมแดงบุบลงไปจนหอม',
+                    'ใส่เนื้อปลากะพงลงไป ห้ามคนจนกว่าปลาจะสุกเพื่อไม่ให้คาว',
+                    'ใส่เห็ดฟางและมะเขือเทศ ต้มต่อจนสุก',
+                    'ปิดไฟ ปรุงรสด้วยน้ำมะนาวและน้ำปลาโซเดียมต่ำ โรยผักชีฝรั่ง'
+                ],
+                caution: 'หลีกเลี่ยงการใส่นมข้นจืด น้ำพริกเผา หรือน้ำตาลทรายในน้ำต้มยำ และควรทานคู่กับข้าวกล้องหรือข้าวไรซ์เบอร์รี่ไม่เกิน 1-2 ทัพพีต่อมื้อ'
+            },
+            {
+                id: 6,
+                title: 'ผัดบวบใส่ไข่และเห็ดหอม',
+                emoji: '🥒',
+                category: 'diabetes',
+                calories: '190 kcal',
+                shortDesc: 'ผักใยอาหารสูง ดัชนีน้ำตาลต่ำ ช่วยชะลอการดูดซึมน้ำตาลเข้าสู่กระแสเลือด',
+                ingredients: ['บวบเหลี่ยมปอกเปลือกหั่นชิ้น 1 ลูก', 'ไข่ไก่ 1 ฟอง', 'เห็ดหอมสดหั่นชิ้น 3 ดอก', 'กระเทียมสับ 1 ช้อนชา', 'น้ำมันรำข้าว 1 ช้อนชา', 'ซีอิ๊วขาวสูตรลดโซเดียม 1 ช้อนชา'],
+                steps: [
+                    'ตั้งกระทะใส่น้ำมันรำข้าว ผัดกระเทียมพอหอม',
+                    'ใส่เห็ดหอมและบวบลงไปผัด เติมน้ำเปล่าเล็กน้อยเพื่อให้บวบสุกนิ่ม',
+                    'ดันบวบไว้ข้างกระทะ ตอกไข่ลงไปยีพอสุก แล้วผัดคลุกเคล้าให้เข้ากัน',
+                    'ปรุงรสด้วยซีอิ๊วขาวเพียงเล็กน้อย ตักเสิร์ฟ'
+                ],
+                caution: 'ไม่ควรปรุงรสหวานด้วยน้ำตาลทราย เพราะบวบมีความหวานตามธรรมชาติอยู่แล้ว แนะนำทานเป็นกับข้าวคู่กับข้าวสวยปริมาณที่แพทย์กำหนด'
+            },
+            {
+                id: 7,
+                title: 'ยำถั่วพูกุ้งสดสูตรไม่ใส่น้ำตาล',
+                emoji: '🦐',
+                category: 'diabetes',
+                calories: '250 kcal',
+                shortDesc: 'ลดการใช้กะทิและน้ำตาลปี๊บ เพิ่มใยอาหารสูงจากถั่วพูช่วยคุมระดับน้ำตาล',
+                ingredients: ['ถั่วพูซอยลวกสุก 100 กรัม', 'กุ้งสดลวกสุก 6-8 ตัว', 'ไข่ต้ม 1 ฟอง', 'หอมแดงซอย', 'น้ำมะนาวสดและน้ำปลาโซเดียมต่ำ', 'พริกป่นหรือพริกสดซอย', 'ถั่วลิสงคั่วบุบ 1 ช้อนโต๊ะ'],
+                steps: [
+                    'ทำน้ำยำโดยผสมน้ำมะนาว น้ำปลาโซเดียมต่ำ และพริกเข้าด้วยกัน (ไม่ใส่น้ำตาล)',
+                    'นำถั่วพูลวก กุ้งลวก และหอมแดงลงคลุกเคล้ากับน้ำยำ',
+                    'ตักใส่จาน โรยถั่วลิสงคั่วบุบเล็กน้อย และวางไข่ต้มผ่าซีกด้านข้าง'
+                ],
+                caution: 'สูตรนี้ตัดกะทิและน้ำตาลออกเพื่อความปลอดภัยของผู้ป่วยเบาหวาน หากต้องการรสหวานเล็กน้อยสามารถใช้หญ้าหวานหรือสารให้ความหวานที่เหมาะสมแทนได้'
+            },
+            {
+                id: 8,
+                title: 'ลาบอกไก่ผักสดเคียงจานโต',
+                emoji: '🥬',
+                category: 'diabetes',
+                calories: '230 kcal',
+                shortDesc: 'โปรตีนลีนสูง คาร์โบไฮเดรตต่ำ เติมผักเคียงเยอะๆ ช่วยให้อิ่มนานน้ำตาลไม่พุ่ง',
+                ingredients: ['อกไก่สับไม่ติดหนัง 150 กรัม', 'หอมแดงซอย ต้นหอม ผักชีฝรั่ง', 'ข้าวคั่ว 1 ช้อนโต๊ะ (จำกัดปริมาณ)', 'น้ำมะนาวสด 2 ช้อนโต๊ะ', 'พริกป่น 1/2 ช้อนชา', 'ผักสดเคียง เช่น แตงกวา กะหล่ำปลี ถั่วฝักยาว'],
+                steps: [
+                    'รวนอกไก่สับในหม้อด้วยน้ำเปล่าเล็กน้อยจนสุก ยกลงจากเตา',
+                    'ปรุงรสด้วยน้ำปลาโซเดียมต่ำ น้ำมะนาว และพริกป่น',
+                    'ใส่ข้าวคั่ว หอมแดงซอย และผักหอมต่างๆ คลุกให้เข้ากัน',
+                    'ตักเสิร์ฟคู่กับผักสดเคียงจานใหญ่'
+                ],
+                caution: 'ข้าวคั่วทำจากข้าวเหนียวซึ่งมีดัชนีน้ำตาลสูง จึงควรใส่เพียง 1 ช้อนโต๊ะเพื่อกลิ่นหอมเท่านั้น และเน้นทานผักเคียงร่วมด้วย'
+            },
+
+            // --- กลุ่มผู้ป่วยโรคไต (Kidney Disease) ---
+            {
+                id: 9,
+                title: 'ผัดวุ้นเส้นใส่ไข่และกะหล่ำปลี',
+                emoji: '🍜',
+                category: 'kidney',
+                calories: '260 kcal',
+                shortDesc: 'วุ้นเส้นให้พลังงานแต่โปรตีนต่ำ กะหล่ำปลีโพแทสเซียมต่ำ เหมาะกับผู้ป่วยไต',
+                ingredients: ['วุ้นเส้นแช่น้ำให้นิ่ม 80 กรัม', 'ไข่ขาว 2 ฟอง (หรือไข่ทั้งฟอง 1 ฟอง)', 'กะหล่ำปลีหั่นฝอย 1 ถ้วยตวง', 'หอมใหญ่ซอยเล็กน้อย', 'กระเทียมสับ 1 ช้อนชา', 'น้ำมันรำข้าว 1 ช้อนโต๊ะ', 'น้ำปลาโซเดียมปกติครึ่งช้อนชา'],
+                steps: [
+                    'ตั้งกระทะใส่น้ำมันรำข้าว ผัดกระเทียมและหอมใหญ่จนหอม',
+                    'ใส่กะหล่ำปลีลงไปผัดจนนิ่ม ใส่ไข่ลงไปผัดจนสุก',
+                    'ใส่วุ้นเส้นที่แช่น้ำแล้วลงไปผัด เติมน้ำเล็กน้อยให้เส้นนุ่ม',
+                    'ปรุงรสอ่อนๆ ด้วยน้ำปลาเพียงเล็กน้อย ตักเสิร์ฟ'
+                ],
+                caution: 'ระวัง! ผู้ป่วยโรคไต **ห้ามใช้ซอสลดโซเดียมที่มีโพแทสเซียมคลอไรด์** แทนเกลือ เพราะจะทำให้โพแทสเซียมในเลือดสูง ควรใช้เครื่องปรุงปกติในปริมาณน้อยแทนตามคำแนะนำนักกำหนดอาหาร'
+            },
+            {
+                id: 10,
+                title: 'แกงจืดฟักเขียวหมูสับวุ้นเส้น',
+                emoji: '🥣',
+                category: 'kidney',
+                calories: '180 kcal',
+                shortDesc: 'ฟักเขียวเป็นผักโพแทสเซียมต่ำ ช่วยให้ขับถ่ายสบายและไม่เพิ่มภาระให้ไต',
+                ingredients: ['ฟักเขียวปอกเปลือกหั่นชิ้น 150 กรัม', 'วุ้นเส้นแช่น้ำ 30 กรัม', 'หมูสับไม่ติดมัน 40 กรัม (คุมโปรตีน)', 'กระเทียมบุบและพริกไทยเล็กน้อย', 'เกลือป่น 1/4 ช้อนชา'],
+                steps: [
+                    'ต้มน้ำเปล่าให้เดือด ใส่กระเทียมบุบและฟักเขียวลงไปต้มจนฟักใสและนิ่ม',
+                    'ปั้นหมูสับเป็นก้อนเล็กๆ ใส่ลงไป ตักฟองออก',
+                    'ใส่วุ้นเส้นต้มต่ออีก 1 นาที',
+                    'ปรุงรสด้วยเกลือเพียงเล็กน้อย โรยพริกไทยหอมๆ'
+                ],
+                caution: 'ผู้ป่วยโรคไตที่มีอาการบวมหรือต้องจำกัดน้ำ ควร **เน้นตักทานเฉพาะเนื้อ** และหลีกเลี่ยงการซดน้ำแกงจนหมดถ้วย เพื่อลดปริมาณโซเดียมและน้ำส่วนเกิน'
+            },
+            {
+                id: 11,
+                title: 'ปลากะพงนึ่งมะนาวสูตรโซเดียมต่ำ',
+                emoji: '🍋',
+                category: 'kidney',
+                calories: '210 kcal',
+                shortDesc: 'โปรตีนคุณภาพสูง ย่อยง่าย ใช้ความเปรี้ยวและหอมจากมะนาว-กระเทียมแทนความเค็ม',
+                ingredients: ['เนื้อปลากะพงแล่ 100 กรัม', 'น้ำมะนาวสด 1.5 ช้อนโต๊ะ', 'กระเทียมสับ 1 ช้อนโต๊ะ', 'พริกขี้หนูสับเล็กน้อย', 'น้ำตาลทราย 1/2 ช้อนชา', 'น้ำปลา 1/2 ช้อนชา'],
+                steps: [
+                    'นำเนื้อปลาวางในจานนึ่งจนสุก เทน้ำที่ออกมาจากการนึ่งทิ้งเล็กน้อย',
+                    'ผสมน้ำมะนาว กระเทียม พริกขี้หนู น้ำตาล และน้ำปลาเข้าด้วยกัน',
+                    'ราดน้ำปรุงรสลงบนตัวปลาที่สุกแล้ว ตกแต่งด้วยใบสะระแหน่เล็กน้อย'
+                ],
+                caution: 'ควรปรับปริมาณเนื้อปลาให้ตรงกับระยะของโรคไต (ไตเสื่อมระยะก่อนฟอกมักต้องจำกัดโปรตีน) และหลีกเลี่ยงการทานกระเทียม/พริกมากเกินไปหากมีภาวะโพแทสเซียมสูง'
+            },
+            {
+                id: 12,
+                title: 'บวบผัดไข่ขาวสูตรอ่อนโยน',
+                emoji: '🍳',
+                category: 'kidney',
+                calories: '165 kcal',
+                shortDesc: 'ใช้เฉพาะไข่ขาวเพื่อลดฟอสฟอรัสและคอเลสเตอรอล ได้โปรตีนบริสุทธิ์ดีต่อไต',
+                ingredients: ['บวบเหลี่ยมหั่นชิ้น 1 ถ้วยตวง', 'ไข่ขาว 2 ฟอง', 'กระเทียมสับ 1 ช้อนชา', 'น้ำมันรำข้าว 1 ช้อนโต๊ะ', 'ซีอิ๊วขาว 1/2 ช้อนชา'],
+                steps: [
+                    'นำบวบไปลวกน้ำเดือดสัก 1 นาทีแล้วเทน้ำทิ้ง (ช่วยลดโพแทสเซียม)',
+                    'ตั้งกระทะใส่น้ำมันรำข้าว ผัดกระเทียมจนหอม ใส่บวบลงไปผัด',
+                    'เทไข่ขาวลงไปผัดจนสุกเข้ากัน ปรุงรสอ่อนๆ ด้วยซีอิ๊วขาวเพียงครึ่งช้อนชา'
+                ],
+                caution: 'การนำผักไปลวกและเทน้ำทิ้งก่อนนำไปปรุง เป็นเทคนิคสำคัญที่ช่วยลดปริมาณโพแทสเซียมในผักได้ สำหรับผู้ป่วยโรคไตระยะกลางถึงปลาย'
+            },
+
+            // --- กลุ่มผู้ป่วยมะเร็ง (Cancer) ---
+            {
+                id: 13,
+                title: 'ข้าวต้มปลาแซลมอนฟักทองบด',
+                emoji: '🍲',
+                category: 'cancer',
+                calories: '360 kcal',
+                shortDesc: 'ให้พลังงานและโปรตีนสูง เนื้อสัมผัสเนียนนุ่ม กลืนง่าย เหมาะช่วงเบื่ออาหารหรือเจ็บปาก',
+                ingredients: ['ข้าวสวยหุงนิ่ม 1 ถ้วยตวง', 'เนื้อปลาแซลมอนสุก 100 กรัม', 'ฟักทองนึ่งบดละเอียด 1/2 ถ้วยตวง', 'น้ำซุปผักต้มสุก 2 ถ้วยตวง', 'ขิงซอยเล็กน้อยช่วยลดอาการคลื่นไส้', 'ซีอิ๊วขาว 1 ช้อนโต๊ะ'],
+                steps: [
+                    'ต้มข้าวสวยกับน้ำซุปผักด้วยไฟอ่อนจนเม็ดข้าวเริ่มบานนิ่ม',
+                    'ใส่ฟักทองนึ่งบดลงไปคนให้เข้ากัน จะได้น้ำข้าวต้มสีเหลืองสวยและเข้มข้น',
+                    'ใส่เนื้อปลาแซลมอนที่ต้มสุกและแกะก้างแล้วลงไป ปรุงรสอ่อนๆ',
+                    'โรยขิงซอยเล็กน้อยก่อนเสิร์ฟร้อนๆ'
+                ],
+                caution: 'ต้องปรุงอาหารให้ **สุกสะอาด 100%** หลีกเลี่ยงอาหารดิบหรือกึ่งสุกกึ่งดิบทุกชนิด โดยเฉพาะช่วงให้เคมีบำบัดที่เม็ดเลือดขาวต่ำ และหากผู้ป่วยมีอาการเจ็บปากควรหลีกเลี่ยงการปรุงรสเผ็ดหรือเปรี้ยวจัด'
+            },
+            {
+                id: 14,
+                title: 'ซุปฟักทองและเต้าหู้นุ่มโปรตีนสูง',
+                emoji: '🎃',
+                category: 'cancer',
+                calories: '290 kcal',
+                shortDesc: 'อุดมด้วยเบต้าแคโรทีนและโปรตีนย่อยง่ายจากเต้าหู้ ช่วยฟื้นฟูร่างกายและภูมิคุ้มกัน',
+                ingredients: ['ฟักทองปอกเปลือกนึ่งสุก 200 กรัม', 'เต้าหู้อ่อนหรือเต้าหู้คินุ 1/2 ก้อน', 'นมถั่วเหลืองรสจืดพาสเจอร์ไรส์ 1 กล่อง', 'น้ำซุปผัก 1 ถ้วยตวง', 'น้ำมันมะกอก 1 ช้อนชา'],
+                steps: [
+                    'นำฟักทองนึ่งสุก เต้าหู้อ่อน และน้ำซุปผักมาปั่นรวมกันจนเนื้อเนียนละเอียด',
+                    'เทใส่หม้อตั้งไฟอ่อน เติมนมถั่วเหลืองรสจืด คนเบาๆ จนเดือดพล่าน',
+                    'ตักใส่ชาม หยดน้ำมันมะกอกเพิ่มพลังงานดีๆ เล็กน้อย พร้อมเสิร์ฟ'
+                ],
+                caution: 'เมนูนี้เหมาะมากสำหรับผู้ป่วยมะเร็งที่ทานอาหารแข็งไม่ค่อยได้ หรือกลืนลำบาก ควรรับประทานขณะที่ปรุงเสร็จใหม่ๆ และไม่ควรเก็บค้างคืนเกินจำเป็น'
+            },
+            {
+                id: 15,
+                title: 'ไข่ตุ๋นทรงเครื่องอกไก่สับเห็ดหอม',
+                emoji: '🍮',
+                category: 'cancer',
+                calories: '275 kcal',
+                shortDesc: 'โปรตีนสูงถึง 20+ กรัม เนื้อนุ่มละลายในปาก ช่วยซ่อมแซมเซลล์ที่สึกหรอจากการรักษา',
+                ingredients: ['ไข่ไก่สด 2 ฟอง', 'อกไก่สับละเอียดต้มสุก 50 กรัม', 'เห็ดหอมสับละเอียด 2 ดอก', 'น้ำซุปอุ่น 1 ถ้วยตวง', 'แครอทหั่นเต๋าเล็กต้มสุก', 'ซีอิ๊วขาว 1 ช้อนชา'],
+                steps: [
+                    'ตีไข่ไก่กับน้ำซุปอุ่นและซีอิ๊วขาวให้เข้ากัน แล้วกรองผ่านกระชอนเพื่อให้เนื้อเนียน',
+                    'ใส่อกไก่สับสุก เห็ดหอม และแครอทลงในถ้วยไข่',
+                    'นำไปนึ่งด้วยไฟอ่อนประมาณ 15-20 นาที จนสุกสนิททั่วทั้งถ้วย'
+                ],
+                caution: 'ตรวจสอบให้แน่ใจว่าไข่ตุ๋นสุกทั่วถึงตรงกลางไม่มีน้ำไข่ดิบหลงเหลือ หากต้องการเพิ่มพลังงานสามารถเติมนมจืดพาสเจอร์ไรส์หรือน้ำมันรำข้าวเล็กน้อยได้'
+            },
+            {
+                id: 16,
+                title: 'อกไก่ต้มซีอิ๊วเห็ดหอมผักรวมนึ่ง',
+                emoji: '🍗',
+                category: 'cancer',
+                calories: '310 kcal',
+                shortDesc: 'รสนุ่มละมุน ทานง่าย ไม่ฉุนกลิ่นเครื่องเทศ ช่วยเสริมสร้างมวลกล้ามเนื้อและพลังกาย',
+                ingredients: ['อกไก่ลอกหนัง 150 กรัม', 'เห็ดหอมแห้งแช่น้ำ 3 ดอก', 'แครอทและบรอกโคลี 1 ถ้วยตวง', 'น้ำซุป 1 ถ้วยตวง', 'ซีอิ๊วขาว 1.5 ช้อนโต๊ะ', 'น้ำตาลทรายแดง 1/2 ช้อนชา'],
+                steps: [
+                    'นำอกไก่และเห็ดหอมลงเคี่ยวในน้ำซุปที่ปรุงด้วยซีอิ๊วขาวและน้ำตาลเล็กน้อยด้วยไฟอ่อนจนไก่นุ่มเปื่อย',
+                    'นำแครอทและบรอกโคลีไปนึ่งจนสุกนิ่ม (หลีกเลี่ยงผักสดในช่วงภูมิคุ้มกันต่ำ)',
+                    'หั่นอกไก่เป็นชิ้นพอดีคำ จัดเสิร์ฟคู่กับผักนึ่งและราดน้ำซุปซีอิ๊วหอมๆ'
+                ],
+                caution: 'ผู้ป่วยมะเร็งที่อยู่ระหว่างการรักษาควรรับประทานผักที่ **ปรุงสุกและล้างสะอาด** แทนผักสด เพื่อลดความเสี่ยงจากการติดเชื้อแบคทีเรียในอาหาร'
+            }
+        ];
+
+        // สถานะปัจจุบัน
+        let currentCategory = 'all';
+        let searchQuery = '';
+
+        // อ้างอิง DOM Elements
+        const categoryTabsEl = document.getElementById('categoryTabs');
+        const menuGridEl = document.getElementById('menuGrid');
+        const menuCountEl = document.getElementById('menuCount');
+        const currentCategoryTitleEl = document.getElementById('currentCategoryTitle');
+        const searchInputEl = document.getElementById('searchInput');
+        const clearSearchBtnEl = document.getElementById('clearSearchBtn');
+        const emptyStateEl = document.getElementById('emptyState');
+        const resetFilterBtnEl = document.getElementById('resetFilterBtn');
+
+        // Modal Elements
+        const menuModalEl = document.getElementById('menuModal');
+        const modalBackdropEl = document.getElementById('modalBackdrop');
+        const closeModalBtnEl = document.getElementById('closeModalBtn');
+        const modalOkBtnEl = document.getElementById('modalOkBtn');
+
+        // ฟังก์ชันสร้างปุ่มหมวดหมู่
+        function renderCategoryTabs() {
+            categoryTabsEl.innerHTML = categories.map(cat => {
+                const isActive = cat.id === currentCategory;
+                const baseClasses = 'shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 flex items-center gap-1.5 cursor-pointer select-none';
+                const stateClasses = isActive 
+                    ? cat.activeClass + ' scale-105'
+                    : 'bg-white text-pastel-text border-pastel-border/60 hover:bg-pastel-soft hover:border-pastel-primary';
+
+                return `
+                    <button 
+                        type="button"
+                        onclick="selectCategory('${cat.id}')" 
+                        class="${baseClasses} ${stateClasses}"
+                    >
+                        <span>${cat.emoji}</span>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ฟังก์ชันเปลี่ยนหมวดหมู่
+        function selectCategory(categoryId) {
+            currentCategory = categoryId;
+            renderCategoryTabs();
+            renderMenus();
+        }
+
+        // ฟังก์ชันกรองและแสดงผลการ์ดเมนู
+        function renderMenus() {
+            const catInfo = categories.find(c => c.id === currentCategory);
+            currentCategoryTitleEl.innerHTML = `<span>${catInfo.emoji}</span><span>เมนู${currentCategory === 'all' ? 'ทั้งหมด' : 'สำหรับ' + catInfo.name}</span>`;
+
+            const q = searchQuery.trim().toLowerCase();
+            
+            const filteredMenus = menus.filter(menu => {
+                const matchesCategory = currentCategory === 'all' || menu.category === currentCategory;
+                if (!matchesCategory) return false;
+
+                if (!q) return true;
+                
+                // ค้นหาจากชื่อเมนู, คำอธิบาย หรือวัตถุดิบ
+                const inTitle = menu.title.toLowerCase().includes(q);
+                const inDesc = menu.shortDesc.toLowerCase().includes(q);
+                const inIngredients = menu.ingredients.some(ing => ing.toLowerCase().includes(q));
+                return inTitle || inDesc || inIngredients;
+            });
+
+            // อัปเดตจำนวนเมนูที่พบ
+            menuCountEl.textContent = `พบ ${filteredMenus.length} เมนู`;
+
+            if (filteredMenus.length === 0) {
+                menuGridEl.innerHTML = '';
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyStateEl.classList.add('hidden');
+            
+            menuGridEl.innerHTML = filteredMenus.map((menu, index) => {
+                const badge = badgeStyles[menu.category];
+                const delay = (index % 6) * 40; // แอนิเมชันไล่ระดับสวยงาม
+                
+                return `
+                    <article 
+                        onclick="openModal(${menu.id})"
+                        style="animation-delay: ${delay}ms"
+                        class="card-animate group bg-white rounded-3xl p-5 border border-pastel-border/50 hover:border-pastel-primary shadow-sm hover:shadow-soft transition-all duration-300 cursor-pointer flex flex-col h-full relative overflow-hidden"
+                    >
+                        <!-- แถบตกแต่งมุมบนขวา -->
+                        <div class="absolute -right-6 -top-6 w-20 h-20 rounded-full bg-pastel-soft/50 group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
+                        
+                        <div class="flex items-start justify-between gap-3 mb-3 relative">
+                            <div class="w-14 h-14 rounded-2xl bg-pastel-bg border border-pastel-border/60 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform duration-200 shadow-sm">
+                                ${menu.emoji}
+                            </div>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${badge.bg} ${badge.text} ${badge.border}">
+                                ${badge.label}
+                            </span>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-pastel-dark group-hover:text-pastel-accent transition-colors mb-1.5 leading-snug">
+                            ${menu.title}
+                        </h3>
+
+                        <p class="text-sm text-pastel-text/75 leading-relaxed mb-4 flex-grow">
+                            ${menu.shortDesc}
+                        </p>
+
+                        <div class="pt-3 border-t border-pastel-border/30 flex items-center justify-between text-xs sm:text-sm">
+                            <span class="font-medium text-pastel-accent bg-pastel-bg px-2.5 py-1 rounded-full">
+                                🔥 ${menu.calories}
+                            </span>
+                            <span class="font-medium text-pastel-dark/70 group-hover:text-pastel-accent flex items-center gap-1 transition-colors">
+                                ดูวิธีทำ <span>→</span>
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ฟังก์ชันเปิด Modal แสดงรายละเอียดเมนู
+        function openModal(menuId) {
+            const menu = menus.find(m => m.id === menuId);
+            if (!menu) return;
+
+            const badge = badgeStyles[menu.category];
+
+            document.getElementById('modalEmoji').textContent = menu.emoji;
+            document.getElementById('modalTitle').textContent = menu.title;
+            document.getElementById('modalCalories').textContent = `🔥 พลังงานโดยประมาณ ${menu.calories}`;
+            document.getElementById('modalDesc').textContent = menu.shortDesc;
+            document.getElementById('modalCaution').textContent = menu.caution;
+
+            document.getElementById('modalBadges').innerHTML = `
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${badge.bg} ${badge.text} ${badge.border}">
+                    ${badge.label}
+                </span>
+            `;
+
+            document.getElementById('modalIngredients').innerHTML = menu.ingredients.map(item => `
+                <li class="flex items-start gap-2 bg-pastel-bg/50 px-3 py-2 rounded-xl border border-pastel-border/30">
+                    <span class="text-pastel-accent mt-0.5">•</span>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('modalSteps').innerHTML = menu.steps.map((step, i) => `
+                <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-pastel-primary text-white text-xs font-bold flex items-center justify-center mt-0.5 shadow-sm">
+                        ${i + 1}
+                    </span>
+                    <span class="pt-0.5 leading-relaxed">${step}</span>
+                </li>
+            `).join('');
+
+            menuModalEl.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // ป้องกันหน้าหลังเลื่อน
+        }
+
+        // ฟังก์ชันปิด Modal
+        function closeModal() {
+            menuModalEl.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Event Listeners สำหรับช่องค้นหา
+        searchInputEl.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            if (searchQuery.length > 0) {
+                clearSearchBtnEl.classList.remove('hidden');
+            } else {
+                clearSearchBtnEl.classList.add('hidden');
+            }
+            renderMenus();
+        });
+
+        clearSearchBtnEl.addEventListener('click', () => {
+            searchInputEl.value = '';
+            searchQuery = '';
+            clearSearchBtnEl.classList.add('hidden');
+            searchInputEl.focus();
+            renderMenus();
+        });
+
+        resetFilterBtnEl.addEventListener('click', () => {
+            searchInputEl.value = '';
+            searchQuery = '';
+            clearSearchBtnEl.classList.add('hidden');
+            selectCategory('all');
+        });
+
+        // Event Listeners สำหรับปิด Modal
+        closeModalBtnEl.addEventListener('click', closeModal);
+        modalOkBtnEl.addEventListener('click', closeModal);
+        modalBackdropEl.addEventListener('click', closeModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !menuModalEl.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategoryTabs();
+            renderMenus();
+        });
+    </script>
+</body>
+</html>
